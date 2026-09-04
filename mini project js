@@ -1,0 +1,311 @@
+ideas = [
+  {
+    id: 1,
+    title: "Urban Green Capsule",
+    category: "Sustainability",
+    privacy: "Invite-only",
+    stage: "Prototype",
+    summary:
+      "Community-first micro-gardening kiosks for apartment blocks that reduce food waste and strengthen local resilience.",
+    details:
+      "The concept targets high-density housing communities with modular hydroponic units, neighborhood education workshops, and a digital rewards system for members who contribute surplus produce. The core business model centers on recurring maintenance subscriptions and local B2B supply partnerships.",
+    collaboratoconstrs: 8,
+    accessRequests: 24,
+    accessLog: [
+      { name: "Ava Kim", action: "Requested full brief" },
+      { name: "Leo Chen", action: "Viewed market map" },
+      { name: "Nia Lopez", action: "Requested founder intro" }
+    ]
+  },
+  {
+    id: 2,
+    title: "SignalPilot AI",
+    category: "AI & Data",
+    privacy: "Public",
+    stage: "Validation",
+    summary:
+      "An AI workflow assistant for small businesses that identifies operational bottlenecks and suggests rapid actions.",
+    details:
+      "SignalPilot analyzes internal process data to recommend staffing shifts, inventory rebalancing, and customer retention triggers. The system is built to work with no-code platforms and lightweight integrations for service businesses with limited technical teams.",
+    collaborators: 5,
+    accessRequests: 16,
+    accessLog: [
+      { name: "Rae Morgan", action: "Viewed pricing deck" },
+      { name: "Noah Singh", action: "Requested pilot timeline" },
+      { name: "Mila Costa", action: "Downloaded concept note" }
+    ]
+  },
+  {
+    id: 3,
+    title: "CareLoop Health",
+    category: "Health",
+    privacy: "Private",
+    stage: "Research",
+    summary:
+      "A member-based care navigation platform that helps families coordinate recovery support after hospital discharge.",
+    details:
+      "CareLoop combines care coordination, digital check-ins, and community support to reduce readmission risk. The platform is designed for clinics and employer wellness programs that need a higher-touch patient recovery experience without building their own tooling.",
+    collaborators: 9,
+    accessRequests: 31,
+    accessLog: [
+      { name: "Priya Shah", action: "Requested health data case study" },
+      { name: "Tomji Park", action: "Viewed operational model" },
+      { name: "Sasha Reed", action: "Requested advisory call" }
+    ]
+  },
+  {
+    id: 4,
+    title: "LedgerLift",
+    category: "Fintech",
+    privacy: "Invite-only",
+    stage: "Early traction",
+    summary:
+      "Cashflow planning software for creative agencies that need smarter invoice timing and spending visibility.",
+    details:
+      "LedgerLift maps projected revenue, freelancer commitments, and client payments into one live forecasting view. By helping agency leaders spot overspend before it arrives, the product makes working-capital planning easier and more transparent for lean teams.",
+    collaborators: 6,
+    accessRequests: 19,
+    accessLog: [
+      { name: "Ethan Ford", action: "Requested demo script" },
+      { name: "June Ali", action: "Viewed customer interview notes" },
+      { name: "Darius Moss", action: "Requested integration list" }
+    ]
+  },
+  {
+    id: 5,
+    title: "SkillBloom Studio",
+    category: "Education",
+    privacy: "Public",
+    stage: "Launch",
+    summary:
+      "A micro-skills marketplace for career-switching professionals seeking practical, project-based learning tracks.",
+    details:
+      "SkillBloom Studio organizes learning around deliverables instead of lectures, matching users to mentors and challenge briefs that mirror real-world project environments. The model is designed to support both learner growth and employer-led hiring pipelines.",
+    collaborators: 7,
+    accessRequests: 21,
+    accessLog: [
+      { name: "Maya Wells", action: "Viewed onboarding flow" },
+      { name: "Tariq Dane", action: "Requested partner deck" },
+      { name: "Kira Bell", action: "Downloaded market research" }
+    ]
+  }
+];
+
+const state = {
+  search: "",
+  category: "All",
+  privacy: "All",
+  selectedId: ideas[0].id
+};
+
+const ideaList = document.getElementById("ideaList");
+const ideaDetails = document.getElementById("ideaDetails");
+const ideaCount = document.getElementById("ideaCount");
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
+const privacyFilter = document.getElementById("privacyFilter");
+const resetButton = document.getElementById("resetFilters");
+
+function getVisibleIdeas() {
+  return ideas.filter((idea) => {
+    const matchesSearch =
+      !state.search ||
+      [idea.title, idea.category, idea.summary, idea.details]
+        .join(" ")
+        .toLowerCase()
+        .includes(state.search.toLowerCase());
+
+    const matchesCategory = state.category === "All" || idea.category === state.category;
+    const matchesPrivacy = state.privacy === "All" || idea.privacy === state.privacy;
+
+    return matchesSearch && matchesCategory && matchesPrivacy;
+  });
+}
+
+function getSelectedIdea() {
+  return ideas.find((idea) => idea.id === state.selectedId) || ideas[0];
+}
+
+function renderIdeas() {
+  const visibleIdeas = getVisibleIdeas();
+
+  if (!visibleIdeas.length) {
+    ideaList.innerHTML = `
+      <div class="idea-card">
+        <h3>No matching ideas</h3>
+        <p>Try broadening the filters or searching for another keyword.</p>
+      </div>
+    `;
+    ideaCount.textContent = "0 ideas";
+    return;
+  }
+
+  ideaCount.textContent = `${visibleIdeas.length} idea${visibleIdeas.length > 1 ? "s" : ""}`;
+
+  ideaList.innerHTML = visibleIdeas
+    .map(
+      (idea) => `
+        <article class="idea-card ${idea.id === state.selectedId ? "active" : ""}" data-id="${idea.id}">
+          <div class="card-top">
+            <span class="tag neutral">${idea.category}</span>
+            <span class="tag ${idea.privacy === "Public" ? "success" : "neutral"}">${idea.privacy}</span>
+          </div>
+          <h3>${idea.title}</h3>
+          <p>${idea.summary}</p>
+          <div class="meta-row">
+            <span>👥 ${idea.collaborators} collaborators</span>
+            <span>${idea.stage}</span>
+          </div>
+          <div class="card-actions">
+            <button class="ghost-btn" data-action="view" data-id="${idea.id}">View</button>
+            <button class="secondary-btn" data-action="request" data-id="${idea.id}">Request access</button>
+          </div>
+        </article>
+      `
+    )
+    .join("");
+}
+
+function renderIdeaDetails() {
+  const selectedIdea = getSelectedIdea();
+
+  ideaDetails.innerHTML = `
+    <div class="detail-box">
+      <h3>${selectedIdea.title}</h3>
+      <div class="detail-kicker">
+        <span class="tag neutral">${selectedIdea.category}</span>
+        <span class="tag ${selectedIdea.privacy === "Public" ? "success" : "neutral"}">${selectedIdea.privacy}</span>
+        <span class="tag neutral">${selectedIdea.stage}</span>
+      </div>
+
+      <p class="detail-copy">${selectedIdea.details}</p>
+
+      <div class="detail-stats">
+        <div class="stat">
+          <span>Collaborators</span>
+          <strong>${selectedIdea.collaborators}</strong>
+        </div>
+        <div class="stat">
+          <span>Access requests</span>
+          <strong>${selectedIdea.accessRequests}</strong>
+        </div>
+      </div>
+
+      <div class="privacy-box">
+        <label for="privacySelect">
+          Access control
+          <select id="privacySelect">
+            <option value="Public" ${selectedIdea.privacy === "Public" ? "selected" : ""}>Public</option>
+            <option value="Invite-only" ${selectedIdea.privacy === "Invite-only" ? "selected" : ""}>Invite-only</option>
+            <option value="Private" ${selectedIdea.privacy === "Private" ? "selected" : ""}>Private</option>
+          </select>
+        </label>
+
+        <div class="privacy-actions">
+          <button class="btn btn-primary small" id="savePrivacy">Protect details</button>
+          <button class="btn btn-light small" id="requestDetailedView">Request detail view</button>
+        </div>
+      </div>
+
+      <ul class="log-list">
+        ${selectedIdea.accessLog
+          .map(
+            (entry) => `
+              <li>
+                <span>${entry.name}</span>
+                <span>${entry.action}</span>
+              </li>
+            `
+          )
+          .join("")}
+      </ul>
+    </div>
+  `;
+}
+
+function updateSelection(id) {
+  state.selectedId = id;
+  renderIdeas();
+  renderIdeaDetails();
+}
+
+function handleIdeaListClick(event) {
+  const target = event.target.closest("[data-action]");
+  if (!target) return;
+
+  const id = Number(target.dataset.id);
+  const action = target.dataset.action;
+
+  if (action === "view") {
+    updateSelection(id);
+    return;
+  }
+
+  if (action === "request") {
+    const idea = ideas.find((item) => item.id === id);
+    if (!idea) return;
+
+    idea.accessRequests += 1;
+    idea.accessLog.unshift({
+      name: "You",
+      action: "Requested full access"
+    });
+
+    updateSelection(id);
+  }
+}
+
+function handleDetailClick(event) {
+  const saveButton = event.target.closest("#savePrivacy");
+  const requestButton = event.target.closest("#requestDetailedView");
+
+  if (saveButton) {
+    const privacySelect = document.getElementById("privacySelect");
+    const activeIdea = getSelectedIdea();
+    activeIdea.privacy = privacySelect.value;
+    renderIdeas();
+    renderIdeaDetails();
+    return;
+  }
+
+  if (requestButton) {
+    const activeIdea = getSelectedIdea();
+    activeIdea.accessRequests += 1;
+    activeIdea.accessLog.unshift({
+      name: "You",
+      action: "Requested detailed brief"
+    });
+    renderIdeaDetails();
+  }
+}
+
+searchInput.addEventListener("input", (event) => {
+  state.search = event.target.value.trim();
+  renderIdeas();
+});
+
+categoryFilter.addEventListener("change", (event) => {
+  state.category = event.target.value;
+  renderIdeas();
+});
+
+privacyFilter.addEventListener("change", (event) => {
+  state.privacy = event.target.value;
+  renderIdeas();
+});
+
+resetButton.addEventListener("click", () => {
+  state.search = "";
+  state.category = "All";
+  state.privacy = "All";
+  searchInput.value = "";
+  categoryFilter.value = "All";
+  privacyFilter.value = "All";
+  renderIdeas();
+});
+
+ideaList.addEventListener("click", handleIdeaListClick);
+ideaDetails.addEventListener("click", handleDetailClick);
+
+renderIdeas();
+renderIdeaDetails();
